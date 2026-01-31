@@ -1,0 +1,48 @@
+L := 90
+Nx := 60
+Ny := 60
+Nz := L
+c := 1e-9
+
+SetGridSize(Nx, Ny, Nz)
+SetCellSize(c, c, c)
+setgeom(Circle(Nx * c))
+
+alpha = 0.01
+
+Msat = 384e3
+Aex = 3.25e-12
+Dbulk = 0.58e-3
+ks := 1e6
+kb := 0.0
+
+DefRegion(0, ZRange(-L/2*c, (-L/2*c)+(5*c)))
+DefRegion(1, ZRange((-L/2*c)+(5*c), (L/2*c)-(5*c)))
+DefRegion(2, ZRange((L/2*c)-(5*c), L/2*c))
+DefRegion(3, layer(L-1))
+
+AnisU.setRegion(0, vector(0, 0, 1))
+Ku1.setRegion(0, ks)
+AnisU.setRegion(1, vector(0, 0, 1))
+Ku1.setRegion(1, kb)
+AnisU.setRegion(2, vector(0, 0, 1))
+Ku1.setRegion(2, ks)
+AnisU.setRegion(3, vector(0, 0, 1))
+Ku1.setRegion(3, ks)
+
+TableAdd(B_ext);
+tableAdd(E_total);
+TableAdd(ext_hopfindex_solidangle);
+
+m.loadfile("L90_D60.ovf")
+relax()
+setSolver(4);
+minimizerstop = 1e-6;
+autosave(m, 1e-11)
+//autosave(CropZ(m,45,46) , 1e-11)
+//autosave(CropX(m,30,31) , 1e-11)
+tableautosave(1e-11)
+
+
+B_ext = vector(0.0, 0.0 , (1e-3 * Sinc(2 * pi * 40e9 * (t-1e-9))) )
+run(10.24e-9)
